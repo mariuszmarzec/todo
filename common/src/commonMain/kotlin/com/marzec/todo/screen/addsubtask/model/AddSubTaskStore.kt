@@ -46,10 +46,7 @@ class AddSubTaskStore(
             todoRepository.observeTasks().map { content ->
                 content.mapData { tasks ->
                     val rootId = tasks.findRootIdOrNull(taskId)
-                    tasks.filterNot { it.id == rootId }.filter { task ->
-                        task.ownerId == currentUserId ||
-                        (currentUserId != null && task.shares.firstOrNull { it.userId.toInt() == currentUserId }?.permission == "EDITOR_AND_VIEWER")
-                    }
+                    tasks.filterNot { it.id == rootId }.filter { it.ownerId == currentUserId }
                 }
             }
         }
