@@ -46,7 +46,7 @@ class AddSubTaskStore(
             todoRepository.observeTasks().map { content ->
                 content.mapData { tasks ->
                     val rootId = tasks.findRootIdOrNull(taskId)
-                    tasks.filterNot { it.id == rootId }.filter { it.ownerId == currentUserId }
+                    tasks.filterAvailableForSubtask(rootId, currentUserId)
                 }
             }
         }
@@ -119,3 +119,10 @@ class AddSubTaskStore(
         }
     }
 }
+
+
+internal fun List<Task>.filterAvailableForSubtask(
+    rootId: Int,
+    currentUserId: Int?
+): List<Task> = filterNot { it.id == rootId }
+    .filter { it.ownerId == null || it.ownerId == currentUserId }
