@@ -11,7 +11,7 @@ fun String.urls(): List<String> {
     val urlMatcher: Matcher = pattern.matcher(this)
 
     while (urlMatcher.find()) {
-        val url = substring(urlMatcher.start(0), urlMatcher.end(0))
+        val url = this.substring(urlMatcher.start(0), urlMatcher.end(0))
             .trimUnmatchedTrailingParentheses()
         if (url.isNotEmpty()) {
             containedUrls.add(url)
