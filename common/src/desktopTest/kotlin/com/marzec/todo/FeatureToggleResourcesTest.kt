@@ -14,17 +14,20 @@ class FeatureToggleResourcesTest {
             "m" to mapOf(
                 "todo.doneButtonOnTaskList" to "true",
                 "todo.taskSharing" to "false",
-                "todo.localMcpServer" to "true"
+                "todo.localMcpServer" to "true",
+                "todo.manulTasksTab" to "true"
             ),
             "p" to mapOf(
                 "todo.doneButtonOnTaskList" to "false",
                 "todo.taskSharing" to "true",
-                "todo.localMcpServer" to "false"
+                "todo.localMcpServer" to "false",
+                "todo.manulTasksTab" to "false"
             ),
             "t" to mapOf(
                 "todo.doneButtonOnTaskList" to "false",
                 "todo.taskSharing" to "true",
-                "todo.localMcpServer" to "false"
+                "todo.localMcpServer" to "false",
+                "todo.manulTasksTab" to "false"
             )
         )
         val loader = ResourceLoaderImpl()
