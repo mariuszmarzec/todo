@@ -1,5 +1,6 @@
 package com.marzec.todo.screen.tasks
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.marzec.delegate.DialogState
 import com.marzec.mvi.State
 import com.marzec.mvi.collectState
@@ -134,15 +136,27 @@ private fun TaskScreenData(
 
     Column {
         if (state.data.manulTabVisible && state.data.reorderMode is ReorderMode.Disabled) {
-            TabRow(selectedTabIndex = state.data.selectedTab.ordinal) {
+            TabRow(
+                selectedTabIndex = state.data.selectedTab.ordinal,
+                backgroundColor = Color.Gray,
+                indicator = {}
+            ) {
+                val userTabSelected = state.data.selectedTab == TasksTab.USER
                 Tab(
-                    selected = state.data.selectedTab == TasksTab.USER,
+                    selected = userTabSelected,
                     onClick = { store.onTabSelected(TasksTab.USER) },
+                    modifier = Modifier.background(if (userTabSelected) Color.White else Color.Gray),
+                    selectedContentColor = Color.Black,
+                    unselectedContentColor = Color.Black,
                     text = { Text("My tasks") }
                 )
+                val manulTabSelected = state.data.selectedTab == TasksTab.MANUL
                 Tab(
-                    selected = state.data.selectedTab == TasksTab.MANUL,
+                    selected = manulTabSelected,
                     onClick = { store.onTabSelected(TasksTab.MANUL) },
+                    modifier = Modifier.background(if (manulTabSelected) Color.White else Color.Gray),
+                    selectedContentColor = Color.Black,
+                    unselectedContentColor = Color.Black,
                     text = { Text("/manul") }
                 )
             }
