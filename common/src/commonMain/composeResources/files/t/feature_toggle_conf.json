@@ -1,5 +1,6 @@
 {
   "todo.doneButtonOnTaskList": "false",
   "todo.taskSharing": "true",
-  "todo.localMcpServer": "false"
+  "todo.localMcpServer": "false",
+  "todo.manulTasksTab": "false"
 }

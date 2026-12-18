@@ -19,6 +19,10 @@ fun Task.urlToOpen(): String? = subTasks
     ?.urlToOpen()
     ?: description.urls().firstOrNull()
 
+fun Task.containsManulCommand(): Boolean =
+    description.contains("/manul", ignoreCase = true) ||
+        subTasks.any { it.containsManulCommand() }
+
 fun List<Task>.flatMapTask(tasks: MutableList<Task> = mutableListOf()): List<Task> {
     forEach {
         tasks.add(it)

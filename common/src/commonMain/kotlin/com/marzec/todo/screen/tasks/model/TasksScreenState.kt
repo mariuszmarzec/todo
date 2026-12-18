@@ -8,8 +8,14 @@ import com.marzec.mvi.State
 import com.marzec.todo.delegates.dialog.WithTasks
 import com.marzec.todo.delegates.reorder.ReorderMode
 import com.marzec.todo.delegates.reorder.WithReorderMode
+import com.marzec.todo.extensions.containsManulCommand
 import com.marzec.todo.model.Task
 import com.marzec.view.SearchState
+
+enum class TasksTab {
+    USER,
+    MANUL
+}
 
 data class TasksScreenState(
     val tasks: List<Task>,
@@ -17,7 +23,9 @@ data class TasksScreenState(
     override val dialog: DialogState<Int>,
     override val selected: Set<Int>,
     override val reorderMode: ReorderMode,
-    val doneButtonOnTaskList: Boolean
+    val doneButtonOnTaskList: Boolean,
+    val manulTabEnabled: Boolean = false,
+    val selectedTab: TasksTab = TasksTab.USER
 ) : WithTasks<TasksScreenState>,
     WithSearch<TasksScreenState>,
     WithSelection<Int, TasksScreenState>,
@@ -31,7 +39,23 @@ data class TasksScreenState(
     override fun copyWithSelection(selected: Set<Int>): TasksScreenState =
         copy(selected = selected)
 
-    override fun allIds(): Set<Int> = tasks.map { it.id }.toSet()
+    val manulTabVisible: Boolean
+        get() = manulTabEnabled && tasks.any { it.containsManulCommand() }
+
+    val visibleTasks: List<Task>
+        get() = if (reorderMode is ReorderMode.Enabled) {
+            tasks
+        } else {
+            tasksForTab(selectedTab)
+        }
+
+    fun tasksForTab(tab: TasksTab): List<Task> = when {
+        !manulTabVisible -> tasks
+        tab == TasksTab.MANUL -> tasks.filter { it.containsManulCommand() }
+        else -> tasks.filterNot { it.containsManulCommand() }
+    }
+
+    override fun allIds(): Set<Int> = visibleTasks.map { it.id }.toSet()
 
     override fun taskById(taskId: Int): Task = tasks.first { it.id == taskId }
 
@@ -49,7 +73,9 @@ data class TasksScreenState(
             dialog = DialogState.NoDialog(),
             selected = emptySet(),
             reorderMode = ReorderMode.Disabled,
-            doneButtonOnTaskList = false
+            doneButtonOnTaskList = false,
+            manulTabEnabled = false,
+            selectedTab = TasksTab.USER
         )
     }
 }

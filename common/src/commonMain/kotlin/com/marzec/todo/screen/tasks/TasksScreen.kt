@@ -11,6 +11,8 @@ import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Scaffold
+import androidx.compose.material.Tab
+import androidx.compose.material.TabRow
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,6 +30,7 @@ import com.marzec.mvi.collectState
 import com.marzec.todo.delegates.reorder.ReorderMode
 import com.marzec.todo.screen.tasks.model.TasksScreenState
 import com.marzec.todo.screen.tasks.model.TasksStore
+import com.marzec.todo.screen.tasks.model.TasksTab
 import com.marzec.todo.screen.tasks.model.TasksStore.Companion.DIALOG_ID_REMOVE_MULTIPLE_TASKS
 import com.marzec.todo.view.ManageTaskSelectionBar
 import com.marzec.todo.view.TaskListView
@@ -53,7 +56,7 @@ fun TasksScreen(
 
     Scaffold(
         topBar = {
-            val count = state.data?.tasks?.count()?.let { " ($it)" }.orEmpty()
+            val count = state.data?.visibleTasks?.count()?.let { " ($it)" }.orEmpty()
             actionBarProvider.provide(title = "Tasks$count") {
                 if (state.data?.reorderMode is ReorderMode.Disabled) {
                     state.ifDataAvailable {
@@ -126,13 +129,31 @@ private fun TaskScreenData(
     store: TasksStore,
     scrollState: LazyListState = rememberLazyListState()
 ) {
+    val displayedTasks = (state.data.reorderMode as? ReorderMode.Enabled)?.items
+        ?: state.data.visibleTasks
+
     Column {
+        if (state.data.manulTabVisible && state.data.reorderMode is ReorderMode.Disabled) {
+            TabRow(selectedTabIndex = state.data.selectedTab.ordinal) {
+                Tab(
+                    selected = state.data.selectedTab == TasksTab.USER,
+                    onClick = { store.onTabSelected(TasksTab.USER) },
+                    text = { Text("My tasks") }
+                )
+                Tab(
+                    selected = state.data.selectedTab == TasksTab.MANUL,
+                    onClick = { store.onTabSelected(TasksTab.MANUL) },
+                    text = { Text("/manul") }
+                )
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
             ManageTaskSelectionBar(
-                tasks = state.data.tasks,
+                tasks = displayedTasks,
                 selected = state.data.selected,
                 shouldShow = state.data.selected.isNotEmpty(),
                 onRemoveClick = {
@@ -148,7 +169,7 @@ private fun TaskScreenData(
         }
 
         TaskListView(
-            tasks = (state.data.reorderMode as? ReorderMode.Enabled)?.items ?: state.data.tasks,
+            tasks = displayedTasks,
             search = state.data.search.value,
             selected = state.data.selected,
             reorderMode = state.data.reorderMode is ReorderMode.Enabled,

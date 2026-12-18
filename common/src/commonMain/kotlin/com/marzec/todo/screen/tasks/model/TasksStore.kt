@@ -27,6 +27,7 @@ import com.marzec.todo.delegates.dialog.RemoveTaskDelegate
 import com.marzec.todo.delegates.dialog.UrlDelegate
 import com.marzec.todo.delegates.reorder.ReorderDelegate
 import com.marzec.todo.delegates.reorder.ReorderMode
+import com.marzec.todo.extensions.containsManulCommand
 import com.marzec.todo.model.Scheduler
 import com.marzec.todo.model.Task
 import com.marzec.todo.navigation.TodoDestination
@@ -80,16 +81,26 @@ class TasksStore(
 
         reducer {
             state.reduceWithResult(resultNonNull(), TasksScreenState.emptyData()) { result ->
-                val taskIds = result.data.map { it.id }
                 val tasks = result.data.sortedWith(
                     compareByDescending(Task::priority).thenBy(
                         Task::modifiedTime
                     )
                 )
+                val manulTabEnabled = featureTogglesManager.get(FEATURE_TOGGLE_MANUL_TASKS_TAB)
+                val manulTabVisible = manulTabEnabled && tasks.any { it.containsManulCommand() }
+                val tabForCurrentData = selectedTab.takeIf { manulTabVisible } ?: TasksTab.USER
+                val selectedTasks = when {
+                    reorderMode is ReorderMode.Enabled || !manulTabVisible -> tasks
+                    tabForCurrentData == TasksTab.MANUL -> tasks.filter { it.containsManulCommand() }
+                    else -> tasks.filterNot { it.containsManulCommand() }
+                }
+                val visibleTaskIds = selectedTasks.map { it.id }.toSet()
                 copy(
                     tasks = tasks,
-                    selected = this.selected.filter { it in taskIds }.toSet(),
-                    doneButtonOnTaskList = featureTogglesManager.get("todo.doneButtonOnTaskList")
+                    selected = selected.filter { it in visibleTaskIds }.toSet(),
+                    doneButtonOnTaskList = featureTogglesManager.get("todo.doneButtonOnTaskList"),
+                    manulTabEnabled = manulTabEnabled,
+                    selectedTab = tabForCurrentData
                 )
             }
         }
@@ -97,6 +108,20 @@ class TasksStore(
 
     fun onListItemClicked(id: Int) = sideEffectIntent {
         navigationStore.next(TodoDestination.TaskDetails(id))
+    }
+
+    fun onTabSelected(tab: TasksTab) = reducerIntent {
+        state.reduceData {
+            if (reorderMode is ReorderMode.Enabled || (tab == TasksTab.MANUL && !manulTabVisible)) {
+                this
+            } else {
+                val visibleTaskIds = tasksForTab(tab).map { it.id }.toSet()
+                copy(
+                    selectedTab = tab,
+                    selected = selected.intersect(visibleTaskIds)
+                )
+            }
+        }
     }
 
     fun addNewTask() = sideEffectIntent {
@@ -222,6 +247,7 @@ class TasksStore(
     }
 
     companion object {
+        const val FEATURE_TOGGLE_MANUL_TASKS_TAB = "todo.manulTasksTab"
         const val DIALOG_ID_REMOVE_MULTIPLE_TASKS = "DIALOG_ID_REMOVE_MULTIPLE_TASKS"
         const val REQUEST_ID_SCHEDULE_SELECTED = 7891
     }
